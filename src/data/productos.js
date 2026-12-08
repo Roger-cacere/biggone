@@ -1,0 +1,42 @@
+export const productos = [
+  {
+    id: 'remera-oversize-carbon',
+    nombre: 'Remera Oversize Carbón',
+    categoria: 'Remeras',
+    descripcion: 'Remera gris carbón con calce amplio y acabado lavado.',
+    precio: 28900,
+    imagen: '/productos/remera-carbon.png',
+    imagenEspalda: '/productos/remera-carbon-espalda.png',
+    destacado: true,
+  },
+  {
+    id: 'buzo-hoodie-hueso',
+    nombre: 'Buzo Hoodie Hueso',
+    categoria: 'Buzos',
+    descripcion: 'Buzo color hueso de calce relajado, con capucha y bolsillo frontal.',
+    precio: 58900,
+    imagen: '/productos/buzo-hueso.png',
+    imagenEspalda: '/productos/buzo-hueso-espalda.png',
+    destacado: true,
+  },
+  {
+    id: 'jean-wide-leg-azul',
+    nombre: 'Jean Wide Leg Azul',
+    categoria: 'Denim',
+    descripcion: 'Jean de pierna ancha en denim azul claro con acabado desgastado.',
+    precio: 64900,
+    imagen: '/productos/jean-azul.png',
+    imagenEspalda: '/productos/jean-azul-espalda.png',
+    destacado: true,
+  },
+]
+
+const formatoPrecio = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  maximumFractionDigits: 0,
+})
+
+export function formatearPrecio(precio) {
+  return formatoPrecio.format(precio)
+}
