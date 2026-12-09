@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { cookies } from 'next/headers'
+import BotonPagar from '@/components/BotonPagar'
+import BotonVerificarPago from '@/components/BotonVerificarPago'
 import { formatearPrecio } from '@/data/productos'
 import { conectarMongoDB } from '@/lib/mongodb.mjs'
 import { obtenerClienteAutenticado } from '@/lib/cliente-autenticado'
-import BotonPagar from '@/components/BotonPagar'
 
 export const metadata = {
   title: 'Mis pedidos',
@@ -13,6 +14,11 @@ const formatoFecha = new Intl.DateTimeFormat('es-AR', {
   dateStyle: 'medium',
   timeZone: 'America/Argentina/Buenos_Aires',
 })
+
+const nombresEstado = {
+  pendiente_pago: 'Pendiente de pago',
+  pagado_prueba: 'Pagado (prueba)',
+}
 
 export default async function PaginaMisPedidos() {
   const token = (await cookies()).get('biggone_sesion')?.value
@@ -49,7 +55,9 @@ export default async function PaginaMisPedidos() {
       ) : !cliente ? (
         <>
           <p>Iniciá sesión para ver los pedidos de tu cuenta.</p>
-          <Link className="detalle-volver" href="/iniciar-sesion">Iniciar sesión</Link>
+          <Link className="detalle-volver" href="/iniciar-sesion">
+            Iniciar sesión
+          </Link>
         </>
       ) : pedidos.length === 0 ? (
         <>
@@ -64,12 +72,20 @@ export default async function PaginaMisPedidos() {
                 <strong>Pedido {pedido._id.slice(0, 8).toUpperCase()}</strong>
                 <p>{formatoFecha.format(pedido.creadoEn)}</p>
                 <p>{pedido.entrega === 'envio' ? 'Envío a domicilio' : 'Retiro en el local'}</p>
-                <p>{pedido.estado === 'pendiente_pago' ? 'Pendiente de pago' : pedido.estado}</p>
+                <p>{nombresEstado[pedido.estado] ?? pedido.estado}</p>
               </div>
+
               <div>
-                  <strong>{formatearPrecio(pedido.total)}</strong>
-                  {pedido.estado === 'pendiente_pago' && (
-                <BotonPagar pedidoId={pedido._id} />
+                <strong>{formatearPrecio(pedido.total)}</strong>
+
+                {pedido.estado === 'pendiente_pago' && (
+                  <>
+                    <BotonPagar pedidoId={pedido._id} />
+
+                    {pedido.mercadoPagoOrdenId && (
+                      <BotonVerificarPago pedidoId={pedido._id} />
+                    )}
+                  </>
                 )}
               </div>
             </li>
