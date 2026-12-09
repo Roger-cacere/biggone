@@ -8,6 +8,7 @@ export const productos = [
     imagen: '/productos/remera-carbon.png',
     imagenEspalda: '/productos/remera-carbon-espalda.png',
     destacado: true,
+    talles:['S', 'M', 'L', 'XL'],
   },
   {
     id: 'buzo-hoodie-hueso',
@@ -18,6 +19,7 @@ export const productos = [
     imagen: '/productos/buzo-hueso.png',
     imagenEspalda: '/productos/buzo-hueso-espalda.png',
     destacado: true,
+    talles:['S', 'M', 'L', 'XL'],
   },
   {
     id: 'jean-wide-leg-azul',
@@ -28,6 +30,7 @@ export const productos = [
     imagen: '/productos/jean-azul.png',
     imagenEspalda: '/productos/jean-azul-espalda.png',
     destacado: true,
+    talles:['36', '38', '40', '42'],
   },
 ]
 

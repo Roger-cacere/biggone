@@ -438,3 +438,67 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.compra-producto {
+  display: grid;
+  gap: 12px;
+  max-width: 22rem;
+  margin-top: 24px;
+}
+
+.compra-producto select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.compra-producto p {
+  margin: 0;
+}
+
+.compra-producto select,
+.boton-compra,
+.carrito-controles button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  background: var(--crema);
+  color: var(--negro);
+  font: inherit;
+}
+
+.boton-compra {
+  background: var(--negro);
+  color: var(--crema);
+  font-weight: 700;
+}
+
+.boton-compra,
+.carrito-controles button {
+  cursor: pointer;
+}
+
+.carrito-lista {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.carrito-fila,
+.carrito-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.carrito-fila {
+  justify-content: space-between;
+  padding: 16px;
+  border: 1px solid var(--borde);
+}
+
+.carrito-fila p {
+  margin: 6px 0 0;
+}

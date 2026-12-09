@@ -22,6 +22,8 @@ export default function RootLayout({ children }) {
           <nav aria-label="Navegación principal">
             <Link href="/tienda">Tienda</Link>
             <Link href="/sobre-nosotros">Sobre nosotros</Link>
+            <Link href="/carrito">Carrito</Link>
+            <Link href="/mis-pedidos">Mis pedidos</Link>
           </nav>
 
           <Tema />

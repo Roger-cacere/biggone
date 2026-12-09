@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { AgregarAlCarrito } from '../../../components/Carrito'
 import GaleriaProducto from '../../../components/GaleriaProducto'
 import { formatearPrecio, productos } from '../../../data/productos'
 
@@ -26,6 +27,7 @@ export default async function DetalleProducto({ params }) {
           <h1>{producto.nombre}</h1>
           <p className="producto-precio">{formatearPrecio(producto.precio)}</p>
           <p>{producto.descripcion}</p>
+          <AgregarAlCarrito producto={producto} />
         </div>
       </div>
     </main>
