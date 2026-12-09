@@ -1,9 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import GrillaProductos from '../components/GrillaProductos'
-import { productos } from '../data/productos'
+import { listarProductos } from '@/lib/catalogo'
 
-export default function Inicio() {
+export const dynamic = 'force-dynamic'
+
+export default async function Inicio() {
+  const productos = await listarProductos()
   const destacados = productos.filter((producto) => producto.destacado)
 
   return (

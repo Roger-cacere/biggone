@@ -1,8 +1,8 @@
-import { productos } from '@/data/productos'
+import { listarProductos } from './catalogo'
 
 const costoEnvioDemo = 4500
 
-export function cotizarCarrito(datos) {
+export async function cotizarCarrito(datos) {
   if (
     !Array.isArray(datos?.items) ||
     datos.items.length === 0 ||
@@ -12,6 +12,7 @@ export function cotizarCarrito(datos) {
     return { error: 'Revisá el carrito y la forma de entrega.' }
   }
 
+  const productos = await listarProductos()
   const items = []
   const variantes = new Set()
 
@@ -37,6 +38,7 @@ export function cotizarCarrito(datos) {
     }
 
     variantes.add(variante)
+
     items.push({
       id: producto.id,
       nombre: producto.nombre,

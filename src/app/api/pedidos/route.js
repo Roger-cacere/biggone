@@ -35,6 +35,11 @@ export async function POST(request) {
       return Response.json({ error: 'Iniciá sesión en Mi cuenta para confirmar el pedido.' }, { status: 401 })
     }
 
+    const cotizacion = await cotizarCarrito(datos)
+      if (cotizacion.error) {
+        return Response.json(cotizacion, { status: 400 })
+      }
+
     const pedido = {
       _id: datos.idSolicitud.toLowerCase(),
       clienteId: cliente._id,

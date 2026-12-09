@@ -514,3 +514,16 @@ a:focus-visible {
   color: var(--negro);
   font: inherit;
 }
+
+.filtros-tienda {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  align-items: end;
+  max-width: 840px;
+  margin-bottom: 24px;
+}
+
+.filtros-tienda a {
+  align-self: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

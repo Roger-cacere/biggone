@@ -2,11 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AgregarAlCarrito } from '../../../components/Carrito'
 import GaleriaProducto from '../../../components/GaleriaProducto'
-import { formatearPrecio, productos } from '../../../data/productos'
+import { formatearPrecio } from '../../../data/productos'
+import { buscarProducto } from '@/lib/catalogo'
+
+export const dynamic = 'force-dynamic'
 
 export default async function DetalleProducto({ params }) {
   const { id } = await params
-  const producto = productos.find((prenda) => prenda.id === id)
+  const producto = await buscarProducto(id)
 
   if (!producto) notFound()
 

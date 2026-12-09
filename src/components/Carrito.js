@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
-import { formatearPrecio, productos } from '../data/productos'
+import { formatearPrecio} from '../data/productos'
 
 const clave = 'biggone-carrito'
 const eventoCarrito = 'biggone:carrito'
@@ -95,7 +95,7 @@ export function AgregarAlCarrito({ producto }) {
   )
 }
 
-export function VistaCarrito() {
+export function VistaCarrito({ productos }) {
   const valor = useSyncExternalStore(suscribirCarrito, leerCarrito, () => null)
 
   if (valor === null) return <p role="status">Cargando carrito…</p>
