@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { formatearPrecio } from '@/data/productos'
 import { conectarMongoDB } from '@/lib/mongodb.mjs'
 import { obtenerClienteAutenticado } from '@/lib/cliente-autenticado'
+import BotonPagar from '@/components/BotonPagar'
 
 export const metadata = {
   title: 'Mis pedidos',
@@ -65,7 +66,12 @@ export default async function PaginaMisPedidos() {
                 <p>{pedido.entrega === 'envio' ? 'Envío a domicilio' : 'Retiro en el local'}</p>
                 <p>{pedido.estado === 'pendiente_pago' ? 'Pendiente de pago' : pedido.estado}</p>
               </div>
-              <strong>{formatearPrecio(pedido.total)}</strong>
+              <div>
+                  <strong>{formatearPrecio(pedido.total)}</strong>
+                  {pedido.estado === 'pendiente_pago' && (
+                <BotonPagar pedidoId={pedido._id} />
+                )}
+              </div>
             </li>
           ))}
         </ul>
