@@ -24,6 +24,7 @@ export default function RootLayout({ children }) {
             <Link href="/sobre-nosotros">Sobre nosotros</Link>
             <Link href="/carrito">Carrito</Link>
             <Link href="/mis-pedidos">Mis pedidos</Link>
+            <Link href="/iniciar-sesion">Mi cuenta</Link>
           </nav>
 
           <Tema />

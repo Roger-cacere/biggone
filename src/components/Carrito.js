@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 import { formatearPrecio, productos } from '../data/productos'
-import { guardarPedidoEnHistorial } from './MisPedidos'
 
 const clave = 'biggone-carrito'
 const eventoCarrito = 'biggone:carrito'
@@ -243,7 +242,6 @@ export function ResumenCompra() {
         entrega,
       })
 
-      guardarPedidoEnHistorial(confirmado, entrega)
       setPedido(confirmado)
 
       // Si el carrito cambió mientras se enviaba el pedido, conservá esos cambios.

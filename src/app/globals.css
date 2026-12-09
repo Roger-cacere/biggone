@@ -502,3 +502,15 @@ a:focus-visible {
 .carrito-fila p {
   margin: 6px 0 0;
 }
+
+.compra-producto input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  background: var(--crema);
+  color: var(--negro);
+  font: inherit;
+}
