@@ -66,6 +66,17 @@ export function AgregarAlCarrito({ producto }) {
     evento.preventDefault()
     if (!producto.talles.includes(talle)) return
 
+    const disponibles = producto.stockPorTalle?.[talle] ?? 0
+    const carrito = interpretarCarrito(leerCarrito())
+    const cantidad = carrito.find(
+      (fila) => fila.id === producto.id && fila.talle === talle,
+    )?.cantidad ?? 0
+
+    if (cantidad >= disponibles) {
+      setMensaje(`Solo hay ${disponibles} unidades disponibles en talle ${talle}.`)
+      return
+    }
+
     cambiarCantidad(producto.id, talle, 1)
     setMensaje(`Agregaste ${producto.nombre}, talle ${talle}.`)
   }
@@ -83,13 +94,21 @@ export function AgregarAlCarrito({ producto }) {
           required
         >
           <option value="">Elegí un talle</option>
-          {producto.talles.map((opcion) => (
-            <option key={opcion} value={opcion}>{opcion}</option>
-          ))}
+          {producto.talles.map((opcion) => {
+            const agotado = (producto.stockPorTalle?.[opcion] ?? 0) < 1
+
+            return (
+              <option key={opcion} value={opcion} disabled={agotado}>
+                {opcion}{agotado ? ' · Agotado' : ''}
+              </option>
+            )
+          })}
         </select>
       </label>
 
-      <button className="boton-compra" type="submit">Agregar al carrito</button>
+      <button className="boton-compra" type="submit" disabled={!talle}>
+        Agregar al carrito
+      </button>
       <p role="status">{mensaje}</p>
     </form>
   )

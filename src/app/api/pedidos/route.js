@@ -6,10 +6,27 @@ export const runtime = 'nodejs'
 
 const formatoUUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i
 
-function respuestaPedido(pedido, status) {
+class StockNoDisponible extends Error {}
+
+function responderPedido(pedido, status) {
   return Response.json(
     { id: pedido._id, estado: pedido.estado, total: pedido.total },
     { status },
+  )
+}
+
+function coincideSolicitud(pedido, datos, clienteId) {
+  return (
+    pedido.clienteId === clienteId &&
+    pedido.entrega === datos.entrega &&
+    Array.isArray(datos.items) &&
+    pedido.items.length === datos.items.length &&
+    pedido.items.every((item, indice) => {
+      const solicitado = datos.items[indice]
+      return item.id === solicitado?.id &&
+        item.talle === solicitado.talle &&
+        item.cantidad === solicitado.cantidad
+    })
   )
 }
 
@@ -17,12 +34,10 @@ export async function POST(request) {
   const datos = await request.json().catch(() => null)
 
   if (typeof datos?.idSolicitud !== 'string' || !formatoUUID.test(datos.idSolicitud)) {
-    return Response.json({ error: 'Falta un identificador de solicitud válido.' }, { status: 400 })
-  }
-
-  const cotizacion = cotizarCarrito(datos)
-  if (cotizacion.error) {
-    return Response.json(cotizacion, { status: 400 })
+    return Response.json(
+      { error: 'Falta un identificador de solicitud válido.' },
+      { status: 400 },
+    )
   }
 
   try {
@@ -32,51 +47,80 @@ export async function POST(request) {
     const cliente = await obtenerClienteAutenticado(db, token)
 
     if (!cliente) {
-      return Response.json({ error: 'Iniciá sesión en Mi cuenta para confirmar el pedido.' }, { status: 401 })
+      return Response.json(
+        { error: 'Iniciá sesión en Mi cuenta para confirmar el pedido.' },
+        { status: 401 },
+      )
     }
 
-    const cotizacion = await cotizarCarrito(datos)
-      if (cotizacion.error) {
-        return Response.json(cotizacion, { status: 400 })
-      }
-
-    const pedido = {
-      _id: datos.idSolicitud.toLowerCase(),
-      clienteId: cliente._id,
-      entrega: datos.entrega,
-      moneda: 'ARS',
-      estado: 'pendiente_pago',
-      creadoEn: new Date(),
-      ...cotizacion,
-    }
-
+    const pedidoId = datos.idSolicitud.toLowerCase()
     const pedidos = db.collection('pedidos')
+    const catalogo = db.collection('productos')
+    const client = mongo.connection.getClient()
 
-    try {
-      await pedidos.insertOne(pedido)
-      return respuestaPedido(pedido, 201)
-    } catch (error) {
-      if (error.code !== 11000) throw error
+    const resultado = await client.withSession((session) =>
+      session.withTransaction(async () => {
+        const anterior = await pedidos.findOne({ _id: pedidoId }, { session })
 
-      const anterior = await pedidos.findOne({
-        _id: pedido._id,
-        clienteId: cliente._id,
-      })
+        if (anterior) {
+          return coincideSolicitud(anterior, datos, cliente._id)
+            ? { pedido: anterior, status: 200 }
+            : { error: 'Esa solicitud ya se usó para otro pedido.', status: 409 }
+        }
 
-      if (
-        !anterior ||
-        anterior.entrega !== pedido.entrega ||
-        JSON.stringify(anterior.items) !== JSON.stringify(pedido.items)
-      ) {
-        return Response.json(
-          { error: 'Esa solicitud ya se usó. Revisá el carrito antes de confirmar.' },
-          { status: 409 },
-        )
-      }
+        const cotizacion = await cotizarCarrito(datos)
+        if (cotizacion.error) {
+          return { error: cotizacion.error, status: 400 }
+        }
 
-      return respuestaPedido(anterior, 200)
+        for (const item of cotizacion.items) {
+          const campoStock = `stockPorTalle.${item.talle}`
+
+          const resultadoStock = await catalogo.updateOne(
+            {
+              _id: item.id,
+              precio: item.precioUnitario,
+              [campoStock]: { $gte: item.cantidad },
+            },
+            { $inc: { [campoStock]: -item.cantidad } },
+            { session },
+          )
+
+          if (resultadoStock.modifiedCount !== 1) {
+            throw new StockNoDisponible(
+              `No pudimos reservar ${item.nombre}, talle ${item.talle}. Revisá el stock y el precio en el carrito.`,
+            )
+          }
+        }
+
+        const pedido = {
+          _id: pedidoId,
+          clienteId: cliente._id,
+          entrega: datos.entrega,
+          moneda: 'ARS',
+          estado: 'pendiente_pago',
+          creadoEn: new Date(),
+          ...cotizacion,
+        }
+
+        await pedidos.insertOne(pedido, { session })
+        return { pedido, status: 201 }
+      }),
+    )
+
+    if (resultado.error) {
+      return Response.json({ error: resultado.error }, { status: resultado.status })
     }
-  } catch {
-    return Response.json({ error: 'No pudimos guardar el pedido. Intentá de nuevo.' }, { status: 503 })
+
+    return responderPedido(resultado.pedido, resultado.status)
+  } catch (error) {
+    if (error instanceof StockNoDisponible) {
+      return Response.json({ error: error.message }, { status: 409 })
+    }
+
+    return Response.json(
+      { error: 'No pudimos guardar el pedido. Intentá de nuevo.' },
+      { status: 503 },
+    )
   }
 }
