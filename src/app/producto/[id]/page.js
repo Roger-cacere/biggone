@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { AgregarAlCarrito } from '../../../components/Carrito'
-import GaleriaProducto from '../../../components/GaleriaProducto'
-import { formatearPrecio } from '../../../data/productos'
+import { AgregarAlCarrito } from '@/components/Carrito'
+import GaleriaProducto from '@/components/GaleriaProducto'
+import ResenasProducto from '@/components/ResenasProducto'
+import { formatearPrecio } from '@/data/productos'
 import { buscarProducto } from '@/lib/catalogo'
 
 export const dynamic = 'force-dynamic'
 
-export default async function DetalleProducto({ params }) {
+export default async function DetalleProducto({ params, searchParams }) {
   const { id } = await params
+  const { resena } = await searchParams
   const producto = await buscarProducto(id)
 
   if (!producto) notFound()
@@ -33,6 +35,8 @@ export default async function DetalleProducto({ params }) {
           <AgregarAlCarrito producto={producto} />
         </div>
       </div>
+
+      <ResenasProducto productoId={producto.id} aviso={resena} />
     </main>
   )
 }

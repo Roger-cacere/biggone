@@ -18,6 +18,10 @@ const formatoFecha = new Intl.DateTimeFormat('es-AR', {
 const nombresEstado = {
   pendiente_pago: 'Pendiente de pago',
   pagado_prueba: 'Pagado (prueba)',
+  preparado: 'Preparado',
+  entregado: 'Entregado',
+  retirado: 'Retirado',
+  cancelado: 'Cancelado',
 }
 
 export default async function PaginaMisPedidos() {
@@ -55,9 +59,7 @@ export default async function PaginaMisPedidos() {
       ) : !cliente ? (
         <>
           <p>Iniciá sesión para ver los pedidos de tu cuenta.</p>
-          <Link className="detalle-volver" href="/iniciar-sesion">
-            Iniciar sesión
-          </Link>
+          <Link className="detalle-volver" href="/iniciar-sesion">Iniciar sesión</Link>
         </>
       ) : pedidos.length === 0 ? (
         <>
@@ -66,30 +68,52 @@ export default async function PaginaMisPedidos() {
         </>
       ) : (
         <ul className="carrito-lista">
-          {pedidos.map((pedido) => (
-            <li className="carrito-fila" key={pedido._id}>
-              <div>
-                <strong>Pedido {pedido._id.slice(0, 8).toUpperCase()}</strong>
-                <p>{formatoFecha.format(pedido.creadoEn)}</p>
-                <p>{pedido.entrega === 'envio' ? 'Envío a domicilio' : 'Retiro en el local'}</p>
-                <p>{nombresEstado[pedido.estado] ?? pedido.estado}</p>
-              </div>
+          {pedidos.map((pedido) => {
+            const recibido = ['entregado', 'retirado'].includes(pedido.estado)
+            const prendas = recibido
+              ? [...new Map(pedido.items.map((item) => [item.id, item])).values()]
+              : []
 
-              <div>
-                <strong>{formatearPrecio(pedido.total)}</strong>
+            return (
+              <li className="carrito-fila" key={pedido._id}>
+                <div>
+                  <strong>Pedido {pedido._id.slice(0, 8).toUpperCase()}</strong>
+                  <p>{formatoFecha.format(pedido.creadoEn)}</p>
+                  <p>{pedido.entrega === 'envio' ? 'Envío a domicilio' : 'Retiro en el local'}</p>
+                  <p>{nombresEstado[pedido.estado] ?? pedido.estado}</p>
 
-                {pedido.estado === 'pendiente_pago' && (
-                  <>
-                    <BotonPagar pedidoId={pedido._id} />
+                  {prendas.length > 0 && (
+                    <ul>
+                      {prendas.map((item) => (
+                        <li key={item.id}>
+                          {item.nombre}{' · '}
+                          <Link
+                            className="detalle-volver"
+                            href={`/producto/${item.id}#resenas`}
+                          >
+                            Dejar reseña
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
 
-                    {pedido.mercadoPagoOrdenId && (
-                      <BotonVerificarPago pedidoId={pedido._id} />
-                    )}
-                  </>
-                )}
-              </div>
-            </li>
-          ))}
+                <div>
+                  <strong>{formatearPrecio(pedido.total)}</strong>
+
+                  {pedido.estado === 'pendiente_pago' && (
+                    <>
+                      <BotonPagar pedidoId={pedido._id} />
+                      {pedido.mercadoPagoOrdenId && (
+                        <BotonVerificarPago pedidoId={pedido._id} />
+                      )}
+                    </>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </main>
