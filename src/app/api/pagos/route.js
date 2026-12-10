@@ -36,7 +36,12 @@ export async function POST(request) {
       return Response.json({ error: 'No encontramos ese pedido en tu cuenta.' }, { status: 404 })
     }
 
-    if (pedido.estado !== 'pendiente_pago') {
+    const inicio = await pedidos.updateOne(
+      { ...filtro, estado: 'pendiente_pago' },
+      { $set: { pagoIniciado: true } },
+    )
+
+    if (inicio.matchedCount !== 1) {
       return Response.json({ error: 'Este pedido no está pendiente de pago.' }, { status: 409 })
     }
 
@@ -75,8 +80,10 @@ export async function POST(request) {
     const orden = await respuesta.json().catch(() => null)
 
     if (!respuesta.ok) {
-      console.error('Mercado Pago rechazó la solicitud', respuesta.status)
-      return Response.json({ error: 'Mercado Pago no pudo preparar el checkout.' }, { status: 502 })
+      return Response.json(
+        { error: 'Mercado Pago no pudo preparar el checkout.' },
+        { status: 502 },
+      )
     }
 
     if (
@@ -84,12 +91,19 @@ export async function POST(request) {
       !orden.id.startsWith('ORDTST') ||
       typeof orden.checkout_url !== 'string'
     ) {
-      return Response.json({ error: 'Revisá que estés usando las credenciales de prueba.' }, { status: 502 })
+      return Response.json(
+        { error: 'Revisá que estés usando las credenciales de prueba.' },
+        { status: 502 },
+      )
     }
 
     const checkout = new URL(orden.checkout_url)
+
     if (checkout.origin !== 'https://www.mercadopago.com.ar') {
-      return Response.json({ error: 'Mercado Pago devolvió un enlace inesperado.' }, { status: 502 })
+      return Response.json(
+        { error: 'Mercado Pago devolvió un enlace inesperado.' },
+        { status: 502 },
+      )
     }
 
     await pedidos.updateOne(filtro, {
@@ -98,6 +112,9 @@ export async function POST(request) {
 
     return Response.json({ checkoutUrl: checkout.href })
   } catch {
-    return Response.json({ error: 'No pudimos iniciar el pago. Intentá de nuevo.' }, { status: 503 })
+    return Response.json(
+      { error: 'No pudimos iniciar el pago. Intentá de nuevo.' },
+      { status: 503 },
+    )
   }
 }

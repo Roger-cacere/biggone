@@ -24,8 +24,8 @@ function coincideSolicitud(pedido, datos, clienteId) {
     pedido.items.every((item, indice) => {
       const solicitado = datos.items[indice]
       return item.id === solicitado?.id &&
-        item.talle === solicitado.talle &&
-        item.cantidad === solicitado.cantidad
+        item.talle === solicitado?.talle &&
+        item.cantidad === solicitado?.cantidad
     })
   )
 }
@@ -56,9 +56,8 @@ export async function POST(request) {
     const pedidoId = datos.idSolicitud.toLowerCase()
     const pedidos = db.collection('pedidos')
     const catalogo = db.collection('productos')
-    const client = mongo.connection.getClient()
 
-    const resultado = await client.withSession((session) =>
+    const resultado = await mongo.connection.getClient().withSession((session) =>
       session.withTransaction(async () => {
         const anterior = await pedidos.findOne({ _id: pedidoId }, { session })
 
@@ -69,6 +68,7 @@ export async function POST(request) {
         }
 
         const cotizacion = await cotizarCarrito(datos)
+
         if (cotizacion.error) {
           return { error: cotizacion.error, status: 400 }
         }
@@ -99,6 +99,7 @@ export async function POST(request) {
           entrega: datos.entrega,
           moneda: 'ARS',
           estado: 'pendiente_pago',
+          stockReservado: true,
           creadoEn: new Date(),
           ...cotizacion,
         }
